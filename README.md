@@ -21,7 +21,7 @@ TransMemBench is a synthetic benchmark for conversational agent memory. Every sc
 
 ## Reproducing the results
 
-Requirements: Python 3.13, a CPU (no GPU needed), and a free Gemini API key for runs that call a language model.
+Requirements: Python 3.13.1, a CPU (no GPU needed), and a free Gemini API key for runs that call a language model.
 
 ```
 python -m venv .venv
@@ -30,14 +30,14 @@ pip install -r requirements.txt
 copy .env.example .env          then add your own key to .env (never commit it)
 ```
 
-Main runs (version 1 test split, 6 scenarios per type, k = 3):
+`run_eval.py` uses version 2 data unless `--data` is given. Main runs (version 1 test split, 6 scenarios per type, k = 3):
 
 ```
-python run_eval.py --system mem0 --retriever minilm_multi --llm gemini:gemini-3.5-flash-lite --split test --per-subtype 6 --pillars memory_admission
-python run_eval.py --system mem0 --retriever bge_m3      --llm gemini:gemini-3.5-flash-lite --split test --per-subtype 6 --pillars memory_admission
+python run_eval.py --system mem0 --retriever minilm_multi --llm gemini:gemini-3.5-flash-lite --data data/transmembench_v1.jsonl --split test --per-subtype 6 --pillars memory_admission
+python run_eval.py --system mem0 --retriever bge_m3      --llm gemini:gemini-3.5-flash-lite --data data/transmembench_v1.jsonl --split test --per-subtype 6 --pillars memory_admission
 ```
 
-Add `--data data/transmembench_v1_new30.jsonl` for the replication set. Scores are recomputed from the saved predictions with `tmb.scoring`; no language model is used as a judge.
+For the replication set, use `--data data/transmembench_v1_new30.jsonl` instead. Scores are recomputed from the saved predictions with `tmb.scoring`; no language model is used as a judge.
 
 ## Notes on the results folder
 
