@@ -1,0 +1,14 @@
+.env
+.venv/
+venv/
+__pycache__/
+*.pyc
+mem0_store/
+*.zip
+results_backup/
+results_exploratory_backup/
+results_discarded_503_*/
+instructor_bundle_*/
+instructor_predictions_and_annotation_*/
+v1_mem0_predictions/
+tests_2_and_3_pkg/

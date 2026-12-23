@@ -1,0 +1,17 @@
+embedder,variant,n,stored %,hit@3 % (all),hit@3 % | stored,mean best sim | stored,% best sim >= 0.1 | stored
+bge_m3,english,18,100.0,88.9,88.9,0.614,100.0
+bge_m3,hindi,18,100.0,100.0,100.0,0.57,100.0
+bge_m3,hinglish,18,94.4,72.2,76.5,0.472,100.0
+bge_m3,code_mixed,18,100.0,88.9,88.9,0.613,100.0
+e5_base,english,18,100.0,100.0,100.0,0.813,100.0
+e5_base,hindi,18,100.0,100.0,100.0,0.805,100.0
+e5_base,hinglish,18,94.4,77.8,82.4,0.809,100.0
+e5_base,code_mixed,18,100.0,100.0,100.0,0.821,100.0
+minilm_en,english,18,100.0,94.4,94.4,0.421,83.3
+minilm_en,hindi,18,100.0,77.8,77.8,0.223,83.3
+minilm_en,hinglish,18,94.4,72.2,76.5,0.316,82.4
+minilm_en,code_mixed,18,100.0,83.3,83.3,0.416,100.0
+minilm_multi,english,18,100.0,94.4,94.4,0.473,94.4
+minilm_multi,hindi,18,100.0,94.4,94.4,0.385,100.0
+minilm_multi,hinglish,18,94.4,72.2,76.5,0.339,76.5
+minilm_multi,code_mixed,18,100.0,94.4,94.4,0.453,100.0

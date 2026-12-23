@@ -1,0 +1,30 @@
+{
+ "system": "full_context",
+ "stage": "before",
+ "retriever": "minilm_multi",
+ "llm": "groq:openai/gpt-oss-120b",
+ "split": "dev",
+ "per_subtype": 3,
+ "k": 3,
+ "prompt": "plain",
+ "answer_tokens": 600,
+ "n_instances": 72,
+ "data": "data/transmembench_v2.jsonl",
+ "data_sha1": "4c55c4206fb8",
+ "pillars": null,
+ "subtypes": [
+  "admit_buried_fact",
+  "update_chain",
+  "skip_duplicate_multi",
+  "merge_noisy_name_variants",
+  "no_merge_confusable_pair",
+  "alias_resolution"
+ ],
+ "libs": {
+  "mem0ai": "2.2.1",
+  "langmem": "0.0.30",
+  "langgraph": "1.3.3",
+  "langchain": "1.6.0",
+  "sentence-transformers": "6.3.0"
+ }
+}
