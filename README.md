@@ -1,6 +1,6 @@
 # TransMemBench
 
-Code, data and results for the paper **"Stored but Not Recalled: A Fixed Similarity Cutoff Silently Drops Hinglish Facts in Mem0"** (Nikesh Kumar, Rashmi Sharma, Aditee Mattoo; Noida Institute of Engineering and Technology).
+Code, data and results for the paper **"Stored but Not Recalled: A Fixed Similarity Cutoff Can Silently Drop Hinglish Facts in Mem0 with a MiniLM Encoder"** (Nikesh Kumar, Rashmi Sharma, Aditee Mattoo; Noida Institute of Engineering and Technology).
 
 TransMemBench is a synthetic benchmark for conversational agent memory. Every scenario exists in four matched forms with the same meaning and the same answer: English, Hindi in Devanagari, Hinglish (Hindi in Latin letters) and code-mixed text. The paper tests the Mem0 library (v2.2.1) and finds that Hinglish facts are stored correctly but often not retrieved, because a fixed similarity cutoff of 0.1 discards them.
 
@@ -14,8 +14,7 @@ TransMemBench is a synthetic benchmark for conversational agent memory. Every sc
 | `data/` | Benchmark files (version 1, the 30-scenario replication set, version 2) |
 | `docs/PREREGISTRATION.md` | Analysis plan, committed on 2026-12-13 before the version 1 test runs (commit `a03bdf4`) |
 | `POSTHOC_PLAN_TESTS_2_3.md`, `POSTHOC_RUN2_2026-12-22.md` | Plans for the later tests, written before they were run (not pre-registered) |
-| `results/` | Frozen predictions and configs for every run, plus `all_scores.csv` |
-| `posthoc_cutoff_test/` | Replay of Mem0's search with the cutoff changed (Table III of the paper) |
+| `results/` | Frozen predictions and configs for every run. `all_scores.csv` covers the 15 original runs (1,416 rows); the two replication runs (`*_v1_new30_*`, 240 rows) are scored from their own `predictions.jsonl` || `posthoc_cutoff_test/` | Replay of Mem0's search with the cutoff changed (Table III of the paper) |
 | `cutoff_test.py`, `embedder_probe.py`, `scorer_check.py` | Analysis scripts used in the paper |
 | `paper1_artifacts/` | Tables and figures built from the results |
 
