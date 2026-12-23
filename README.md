@@ -1,73 +1,49 @@
-# TransMemBench V2 - separate environment (hard + messy dataset, agents BEFORE vs AFTER memory libraries)
+# TransMemBench
 
-This folder is fully independent of your first (v1) project. It has its own dataset, code, virtual environment and results.
+Code, data and results for the paper **"Stored but Not Recalled: A Fixed Similarity Cutoff Silently Drops Hinglish Facts in Mem0"** (Nikesh Kumar, Rashmi Sharma, Aditee Mattoo; Noida Institute of Engineering and Technology).
 
-## What is tested
-| Stage | Agent configuration | Meaning |
-|---|---|---|
-| BEFORE | `no_memory` | the agent sees only the current question |
-| BEFORE | `full_context` | the agent gets the whole chat history (no memory library) |
-| AFTER | `mem0_raw` | real Mem0 library, raw mode (stores messages as they are) |
-| AFTER | `mem0` | real Mem0 library with its normal LLM memory extraction |
-| AFTER | `langmem` | real LangMem library (LangChain's memory manager) |
+TransMemBench is a synthetic benchmark for conversational agent memory. Every scenario exists in four matched forms with the same meaning and the same answer: English, Hindi in Devanagari, Hinglish (Hindi in Latin letters) and code-mixed text. The paper tests the Mem0 library (v2.2.1) and finds that Hinglish facts are stored correctly but often not retrieved, because a fixed similarity cutoff of 0.1 discards them.
 
-Every configuration uses the same agent prompt and the same model, so any change comes from the memory layer.
-`python make_report.py` compares BEFORE with AFTER on the same instances (paired change with 95% confidence intervals) and shows what happens to the Hindi / Hinglish / code-mixed gap.
+## Repository layout
 
-## Step-by-step setup from scratch (Windows + VS Code)
-1. **Make a NEW folder** outside your old project, for example `C:\Research\TransMemBench_V2`. Do NOT unzip into the old folder.
-2. **Unzip** `TransMemBench_V2.zip` so that `README.md`, `run_eval.py`, `data\`, `tmb\` ... sit directly inside that folder.
-3. **VS Code**: File -> Open Folder -> pick `TransMemBench_V2`. Open the terminal with Ctrl+` (backtick).
-4. **Python 3.10-3.12**: run `python --version`. Install from python.org (tick "Add to PATH") if needed.
-5. **Create this project's own virtual environment** (do not reuse the old one):
-   ```
-   python -m venv .venv
-   .venv\Scripts\activate
-   ```
-   If PowerShell blocks it: `Set-ExecutionPolicy -Scope Process Bypass`, then activate again. The prompt should start with `(.venv)`.
-6. **Install** (torch first, so you get the small CPU build):
-   ```
-   pip install torch --index-url https://download.pytorch.org/whl/cpu
-   pip install -r requirements.txt
-   ```
-   This is a big download (several GB). It is a one-time cost.
-7. **API keys**: copy `.env.example` to a new file named `.env` and paste your keys (`GEMINI_API_KEY=...`, `GROQ_API_KEY=...`). Never share `.env`.
-8. **Optional - local small models**: install Ollama (ollama.com), then `ollama pull gemma3:1b`, `ollama pull qwen2.5:1.5b`, `ollama pull llama3.2:3b`.
-9. **Check everything**: `python check_setup.py --models`. You want `ALL GOOD`. It tests the dataset, the scorer, and all five agent configurations offline (with tiny stand-ins) before you spend any API quota.
-10. **Smoke test** (60 instances each, cheap):
-    ```
-    python run_eval.py --system full_context --llm gemini:gemini-3.5-flash-lite
-    python run_eval.py --system mem0_raw     --llm gemini:gemini-3.5-flash-lite
-    ```
+| Path | What it holds |
+|---|---|
+| `run_eval.py`, `run_matrix.py` | Run one configuration, or the full matrix |
+| `tmb/` | Agent, memory adapters (Mem0, LangMem), encoders, rule-based scoring, statistics |
+| `dataset_tools/` | Scripts that generate and check the benchmark |
+| `data/` | Benchmark files (version 1, the 30-scenario replication set, version 2) |
+| `docs/PREREGISTRATION.md` | Analysis plan, committed on 2026-12-13 before the version 1 test runs (commit `a03bdf4`) |
+| `POSTHOC_PLAN_TESTS_2_3.md`, `POSTHOC_RUN2_2026-12-22.md` | Plans for the later tests, written before they were run (not pre-registered) |
+| `results/` | Frozen predictions and configs for every run, plus `all_scores.csv` |
+| `posthoc_cutoff_test/` | Replay of Mem0's search with the cutoff changed (Table III of the paper) |
+| `cutoff_test.py`, `embedder_probe.py`, `scorer_check.py` | Analysis scripts used in the paper |
+| `paper1_artifacts/` | Tables and figures built from the results |
 
-## Running the real experiments (resumable: rerun the same command after a crash or quota reset)
+## Reproducing the results
+
+Requirements: Python 3.13, a CPU (no GPU needed), and a free Gemini API key for runs that call a language model.
+
 ```
-python run_matrix.py before_gemini        # BEFORE stage (cheap)
-python run_matrix.py after_gemini         # AFTER stage: mem0_raw, mem0, langmem (expensive)
-python run_matrix.py before_groq
-python run_matrix.py after_groq           # mem0 skipped on Groq free gpt-oss (prompt too large for its token limit)
-python run_matrix.py before_slm           # local small models, slow: run overnight
-python run_matrix.py after_slm
-python make_report.py                     # -> results\REPORT.md, results\before_after.png, results\all_scores.csv
+python -m venv .venv
+.venv\Scripts\activate          (Windows)   or   source .venv/bin/activate
+pip install -r requirements.txt
+copy .env.example .env          then add your own key to .env (never commit it)
 ```
-`--n 2` gives 120 instances instead of 60 (`python run_matrix.py after_gemini --n 2`). To reuse an earlier smaller run: `python merge_runs.py results\<small> results\<big>`.
 
-**Quota warning**: a V2 story has about 10 memory writes (v1: 2.6). `mem0` needs roughly 10 model calls per instance, so 60 instances is about 600 calls. Free daily limits (for example Gemini's 500 requests/day) mean the AFTER stage takes days; that is normal and the runs resume where they stopped.
+Main runs (version 1 test split, 6 scenarios per type, k = 3):
 
-## Reading results
-- `python check_answers.py` counts empty answers per run (empty answers usually mean the model ran out of tokens).
-- `python check_answers.py update_chain` shows failing answers of one subtype so you can judge whether the scorer was fair.
-- Results of different models or different `n` should not be compared unless the paired table says `n` is the same.
-
-## Folder map
 ```
-TransMemBench_V2/
-  README.md  requirements.txt  .env.example   <- you create .env
-  check_setup.py run_eval.py run_matrix.py make_report.py merge_runs.py check_answers.py
-  data/transmembench_v2.jsonl                 <- the hard + messy dataset (1200 instances)
-  dataset_tools/                              <- regenerate/validate the dataset (optional)
-  tmb/                                        <- the engine (agent, memory systems, scoring, statistics)
-  docs/METHODOLOGY.md  docs/CHANGES_V1_TO_V2.md   <- text you can adapt for your paper
-  results/                                    <- created automatically
+python run_eval.py --system mem0 --retriever minilm_multi --llm gemini:gemini-3.5-flash-lite --split test --per-subtype 6 --pillars memory_admission
+python run_eval.py --system mem0 --retriever bge_m3      --llm gemini:gemini-3.5-flash-lite --split test --per-subtype 6 --pillars memory_admission
 ```
-Regenerate or validate the dataset (optional): `python dataset_tools/generate_v2.py --out data --per-subtype 20` and `python dataset_tools/validate_v2.py data/transmembench_v2.jsonl`.
+
+Add `--data data/transmembench_v1_new30.jsonl` for the replication set. Scores are recomputed from the saved predictions with `tmb.scoring`; no language model is used as a judge.
+
+## Notes on the results folder
+
+- `results/after__mem0__...__bge_m3__v2__S-f1d9fe` is a live version 2 run with BGE-M3 that was stopped after 1 of 72 instances. It is not used in the paper.
+- Runs interrupted by a provider outage were identified from the warning log, not from their scores, and repeated.
+
+## Licence
+
+Code: MIT. Benchmark data: CC BY 4.0. All names and personal details in the data are invented.
