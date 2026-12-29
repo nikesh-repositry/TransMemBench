@@ -1,6 +1,6 @@
 # TransMemBench
 
-Code, data and results for the paper **"Stored but Not Recalled: A Fixed Similarity Cutoff Can Silently Drop Hinglish Facts in Mem0 with a MiniLM Encoder"** (Nikesh Kumar, Rashmi Sharma, Aditee Mattoo; Noida Institute of Engineering and Technology).
+Code, data and results for the paper **"Diagnosing Silent Memory Loss for Hinglish Users: A Benchmark-Driven Analysis and Encoder-Based Repair of Mem0"** (Nikesh Kumar, Aditee Mattoo, Rashmi Sharma; Noida Institute of Engineering and Technology).
 
 TransMemBench is a synthetic benchmark for conversational agent memory. Every scenario exists in four matched forms with the same meaning and the same answer: English, Hindi in Devanagari, Hinglish (Hindi in Latin letters) and code-mixed text. The paper tests the Mem0 library (v2.2.1) and finds that Hinglish facts are stored correctly but often not retrieved, because a fixed similarity cutoff of 0.1 discards them.
 
